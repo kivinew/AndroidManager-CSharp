@@ -74,35 +74,17 @@ public partial class ActionsView : UserControl
         Preset1080.Click += (_, _) => ResBox.Text = "1920x1080";
         Preset2160.Click += (_, _) => ResBox.Text = "3840x2160";
 
-        Loaded += (_, _) => { LoadVysorPath(); ReloadPrograms(); RefreshCustomBar(); _ = RefreshScreenInfoAsync(); };
+        Loaded += (_, _) => { LoadVysorPath(); _ = RefreshScreenInfoAsync(); };
     }
 
-    /// <summary>Перерисовывает кастомные кнопки панели «Действия».</summary>
-    public void RefreshCustomBar()
-    {
-        if (Ctx is null)
-            return;
-
-        CustomBars.Render(Ctx, CustomBars.PanelTools, CustomBar, TopLevel.GetTopLevel(this), RefreshCustomBar);
-    }
+    /// <summary>Перерисовывает кастомные кнопки панели «Действия» — панель скрыта.</summary>
+    public void RefreshCustomBar() { }
 
     private class KeyItem
     {
         public string Name { get; set; } = "";
         public int Code { get; set; }
         public override string ToString() => Name;
-    }
-
-    private class ProgramJson
-    {
-        [JsonPropertyName("name")] public string Name { get; set; } = "";
-        [JsonPropertyName("file")] public string File { get; set; } = "";
-        [JsonPropertyName("args")] public string Args { get; set; } = "";
-    }
-
-    public void RefreshActions()
-    {
-        ReloadPrograms();
     }
 
     private void LoadVysorPath()
@@ -217,8 +199,8 @@ public partial class ActionsView : UserControl
             args.AddRange(["--max-fps", ScFps.Text]);
         if (!string.IsNullOrWhiteSpace(ScBr.Text))
             args.AddRange(["--video-bit-rate", ScBr.Text]);
+        // --show-touches включён по умолчанию (checkbox checked)
         if (ScTouch.IsChecked == true) args.Add("--show-touches");
-        if (ScAwake.IsChecked == true) args.Add("--stay-awake");
         if (ScOff.IsChecked == true) args.Add("--turn-screen-off");
 
         // scrcpy-server — JAR-файл, который scrcpy отправляет на устройство.
@@ -761,72 +743,6 @@ public partial class ActionsView : UserControl
             : $"Ошибка сброса: {err.Trim()}");
 
         await RefreshScreenInfoAsync();
-    }
-
-    private void ReloadPrograms()
-    {
-        ProgramPanel.Children.Clear();
-
-        var programsDir = Path.Combine(Paths.Base, "programs");
-        if (!Directory.Exists(programsDir))
-            return;
-
-        foreach (var file in Directory.GetFiles(programsDir, "*.json"))
-        {
-            try
-            {
-                var json = File.ReadAllText(file);
-                var prog = JsonSerializer.Deserialize<ProgramJson>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                if (prog == null) continue;
-
-                var btn = new Button
-                {
-                    Content = prog.Name,
-                    Width = 140,
-                    Height = 40,
-                    Margin = new Thickness(4),
-                    Tag = prog,
-                };
-                btn.Click += (_, _) => RunProgram(prog);
-                ProgramPanel.Children.Add(btn);
-            }
-            catch
-            {
-                // Пропускаем битые JSON
-            }
-        }
-    }
-
-    private void RunProgram(ProgramJson prog)
-    {
-        var serial = Ctx.Serial ?? "";
-        var (ip, port) = SplitTarget(serial, "5555");
-
-        var args = prog.Args;
-        args = args.Replace("{serial}", serial).Replace("{ip}", ip).Replace("{port}", port);
-
-        var progPath = Path.Combine(Paths.Base, "programs", prog.File);
-        if (!File.Exists(progPath))
-        {
-            Ctx.Log($"Файл программы не найден: {prog.File}");
-            return;
-        }
-
-        try
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = progPath,
-                ArgumentList = { args },
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            });
-            Ctx.Log($"Запущено: {prog.Name}");
-        }
-        catch (Exception ex)
-        {
-            Ctx.Log($"Не удалось запустить: {ex.Message}");
-        }
     }
 
     private static (string Ip, string Port) SplitTarget(string host, string defaultPort)

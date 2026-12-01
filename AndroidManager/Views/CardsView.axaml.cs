@@ -149,11 +149,37 @@ public partial class CardsView : UserControl
         var win = new Window
         {
             Title = isNew ? "Новый виджет" : "Редактировать виджет",
-            Width = 520,
-            Height = 460,
+            Width = 560,
+            Height = 640,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
+
+        // Шаблоны (пресеты) для быстрого заполнения
+        var templates = new[]
+        {
+            new CardTemplate { Name = "— Выбрать шаблон —", Title = "", Cmd = "", Parse = "number", Unit = "", Div = 1, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "🔋 Уровень батареи", Title = "Уровень батареи", Cmd = "dumpsys battery 2>/dev/null | grep level | sed 's/level: //'", Parse = "number", Unit = "%", Div = 1, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "🌡 Температура батареи", Title = "Температура батареи", Cmd = "dumpsys battery 2>/dev/null | grep temperature | sed 's/temperature: //'", Parse = "number", Unit = "°C", Div = 10, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "📶 Сила Wi-Fi", Title = "Сила Wi-Fi", Cmd = "dumpsys wifi 2>/dev/null | grep -A2 'mWifiInfo' | grep 'rssi=' | sed 's/.*rssi=//' | sed 's/,.*//'", Parse = "number", Unit = "dBm", Div = 1, Max = 0, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "📥 Скачано (RX)", Title = "Скачано (RX)", Cmd = "cat /proc/net/dev 2>/dev/null | grep wlan0 | awk '{print $2}'", Parse = "number", Unit = "МБ", Div = 1048576, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "📤 Отправлено (TX)", Title = "Отправлено (TX)", Cmd = "cat /proc/net/dev 2>/dev/null | grep wlan0 | awk '{print $10}'", Parse = "number", Unit = "МБ", Div = 1048576, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "⚡ Частота CPU (макс)", Title = "Частота CPU (макс)", Cmd = "cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null", Parse = "number", Unit = "МГц", Div = 1000, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "⚡ Частота CPU (текущая)", Title = "Частота CPU (текущая)", Cmd = "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 2>/dev/null", Parse = "number", Unit = "МГц", Div = 1000, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "🧠 Память приложения", Title = "Память приложения", Cmd = "dumpsys meminfo <package> 2>/dev/null | grep 'TOTAL' | awk '{print $2}'", Parse = "number", Unit = "КБ", Div = 1024, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "📊 FPS (SurfaceFlinger)", Title = "FPS (SurfaceFlinger)", Cmd = "dumpsys SurfaceFlinger --latency 2>/dev/null | tail -1 | awk '{print 1000000000/$1}'", Parse = "number", Unit = "FPS", Div = 1, Max = 120, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "🔋 Здоровье батареи", Title = "Здоровье батареи", Cmd = "dumpsys battery 2>/dev/null | grep health | sed 's/health: //'", Parse = "number", Unit = "", Div = 1, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "🌡 Температура CPU", Title = "Температура CPU", Cmd = "cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null", Parse = "number", Unit = "°C", Div = 1000, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "⏱ Uptime", Title = "Uptime", Cmd = "cat /proc/uptime 2>/dev/null | awk '{print int($1/3600)}'", Parse = "number", Unit = "ч", Div = 1, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "📱 Версия Android", Title = "Версия Android", Cmd = "getprop ro.build.version.release", Parse = "number", Unit = "", Div = 1, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "🔧 API Level", Title = "API Level", Cmd = "getprop ro.build.version.sdk", Parse = "number", Unit = "", Div = 1, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "💾 ОЗУ (доступно)", Title = "ОЗУ (доступно)", Cmd = "awk '/^MemAvailable/{print $2}' /proc/meminfo", Parse = "number", Unit = "МБ", Div = 1024, Max = 100, Idx = 0, A = 0, B = 1 },
+            new CardTemplate { Name = "💾 ОЗУ (всего)", Title = "ОЗУ (всего)", Cmd = "awk '/^MemTotal/{print $2}' /proc/meminfo", Parse = "number", Unit = "МБ", Div = 1024, Max = 100, Idx = 0, A = 0, B = 1 },
+        };
+
+        var templateBox = new ComboBox { Margin = new Thickness(0, 0, 0, 12), Width = 300, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+        foreach (var t in templates) templateBox.Items.Add(t.Name);
+        templateBox.SelectedIndex = 0;
 
         var titleBox = new TextBox { Text = setting.Title, Margin = new Thickness(0, 0, 0, 8) };
         var cmdBox = new TextBox { Text = setting.Cmd, Margin = new Thickness(0, 0, 0, 8) };
@@ -167,6 +193,21 @@ public partial class CardsView : UserControl
         var idxBox = new TextBox { Text = setting.Idx == 0 ? "0" : setting.Idx.ToString(), Margin = new Thickness(0, 0, 0, 8) };
         var aBox = new TextBox { Text = setting.A.ToString(), Margin = new Thickness(0, 0, 0, 8) };
         var bBox = new TextBox { Text = setting.B == 0 ? "1" : setting.B.ToString(), Margin = new Thickness(0, 0, 0, 8) };
+
+        templateBox.SelectionChanged += (_, _) =>
+        {
+            if (templateBox.SelectedIndex <= 0) return;
+            var t = templates[templateBox.SelectedIndex];
+            titleBox.Text = t.Title;
+            cmdBox.Text = t.Cmd;
+            parseBox.SelectedIndex = ParseIndex(t.Parse);
+            unitBox.Text = t.Unit;
+            divBox.Text = t.Div.ToString();
+            maxBox.Text = t.Max.ToString();
+            idxBox.Text = t.Idx.ToString();
+            aBox.Text = t.A.ToString();
+            bBox.Text = t.B.ToString();
+        };
 
         var hint = new TextBlock
         {
@@ -184,6 +225,8 @@ public partial class CardsView : UserControl
         btnBar.Children.Add(saveBtn);
 
         var root = new StackPanel { Spacing = 8, Margin = new Thickness(24) };
+        root.Children.Add(new TextBlock { Text = "Шаблон (выберите для автозаполнения)" });
+        root.Children.Add(templateBox);
         root.Children.Add(new TextBlock { Text = "Название" });
         root.Children.Add(titleBox);
         root.Children.Add(new TextBlock { Text = "Тип показателя" });
@@ -208,7 +251,7 @@ public partial class CardsView : UserControl
         var scroll = new ScrollViewer
         {
             Content = root,
-            MaxHeight = 620,
+            MaxHeight = 800,
         };
 
         win.Content = scroll;
@@ -243,6 +286,20 @@ public partial class CardsView : UserControl
         cancelBtn.Click += (_, _) => win.Close();
 
         win.ShowDialog(GetMainWindow());
+    }
+
+    private sealed class CardTemplate
+    {
+        public string Name { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Cmd { get; set; } = "";
+        public string Parse { get; set; } = "number";
+        public string Unit { get; set; } = "";
+        public double Div { get; set; } = 1;
+        public double Max { get; set; } = 100;
+        public int Idx { get; set; } = 0;
+        public int A { get; set; } = 0;
+        public int B { get; set; } = 1;
     }
 
     private void OnCardSelected(object? sender, SelectionChangedEventArgs e)

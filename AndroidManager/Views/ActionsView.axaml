@@ -12,15 +12,6 @@
       <TextBlock Text="ДЕЙСТВИЯ" FontSize="18" FontWeight="Bold"
                  Foreground="{DynamicResource HeadText}" />
 
-      <!-- Кастомные кнопки этой вкладки: «+ Кнопка» создаёт, ПКМ — изменить/удалить -->
-      <Border x:Name="CustomBarCard" Classes="card" Padding="16">
-        <StackPanel Spacing="8">
-          <TextBlock Text="МОИ КНОПКИ" FontSize="12" FontWeight="Bold"
-                     Foreground="{DynamicResource Accent}" />
-          <WrapPanel x:Name="CustomBar" Orientation="Horizontal" />
-        </StackPanel>
-      </Border>
-
       <!-- scrcpy -->
       <Border Classes="card" Margin="0 0 0 10" Padding="16">
         <StackPanel Spacing="10">
@@ -50,9 +41,8 @@
           </Grid>
 
           <StackPanel Orientation="Horizontal" Spacing="12" Margin="0 6 0 0">
-            <CheckBox x:Name="ScTouch" Content="Показывать касания" />
-            <CheckBox x:Name="ScAwake" Content="Экран всегда вкл." />
-            <CheckBox x:Name="ScOff" Content="Выключать экран устройства" />
+            <CheckBox x:Name="ScTouch" Content="Показывать касания" IsChecked="True" />
+            <CheckBox x:Name="ScOff" Content="Отключить экран" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -95,18 +85,6 @@
           <TextBlock x:Name="VysorPathText" Text="не задан" FontSize="11" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
           <Button x:Name="BtnVysorSelect" Content="Указать exe" Classes="btn--ghost" />
           <Button x:Name="BtnVysorStart" Content="Запустить" Classes="btn--primary" />
-        </StackPanel>
-      </Border>
-
-      <!-- Программы -->
-      <Border Classes="card" Margin="0 0 0 10" Padding="16">
-        <StackPanel Spacing="10">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="📦" FontSize="14" Foreground="#B89EFF" VerticalAlignment="Center" />
-            <TextBlock Text="ВНЕШНИЕ ПРОГРАММЫ" FontSize="12" FontWeight="Bold" Foreground="#B89EFF" />
-            <TextBlock Text="— кнопки из папки programs/ с подстановкой {serial}, {ip}, {port}" FontSize="11" Foreground="#7B84A0" />
-          </StackPanel>
-          <WrapPanel x:Name="ProgramPanel" ItemWidth="150" ItemHeight="44" />
         </StackPanel>
       </Border>
 
