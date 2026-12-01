@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using System;
 using System.Collections.Generic;
@@ -113,10 +114,33 @@ public partial class ActionsView : UserControl
         }
     }
 
-    private void SelectVysor()
+    private async void SelectVysor()
     {
-        // File picker would be ideal; for now log that user should set path in settings.
-        Ctx.Log("Путь к Vysor настраивается в разделе Настройки");
+        var top = TopLevel.GetTopLevel(this);
+        if (top is null) return;
+
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Выберите Vysor.exe",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("Исполняемые файлы") { Patterns = new[] { "*.exe" } },
+                FilePickerFileTypes.All
+            }
+        });
+
+        if (files.Count > 0)
+        {
+            var path = files[0].TryGetLocalPath();
+            if (!string.IsNullOrEmpty(path))
+            {
+                Ctx.Settings.VysorPath = path;
+                Ctx.SaveSettings();
+                LoadVysorPath();
+                Ctx.Log($"Путь к Vysor сохранён: {path}");
+            }
+        }
     }
 
     private void StartVysor()

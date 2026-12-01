@@ -60,7 +60,7 @@ public partial class MainWindow : Window
         BtnApps.Click += (_, _) => ShowPage("apps");
         BtnCards.Click += (_, _) => ShowPage("cards");
         BtnProcs.Click += (_, _) => ShowPage("procs");
-        BtnActions.Click += (_, _) => ShowPage("actions");
+        BtnTools.Click += (_, _) => ShowPage("tools");
         BtnSettings.Click += (_, _) => ShowPage("settings");
         BtnLogs.Click += (_, _) => ShowPage("logs");
         BtnScripts.Click += (_, _) => ShowPage("scripts");
@@ -103,7 +103,7 @@ public partial class MainWindow : Window
         PanelApps.IsVisible = page == "apps";
         PanelCards.IsVisible = page == "cards";
         PanelProcs.IsVisible = page == "procs";
-        PanelActions.IsVisible = page == "actions";
+        PanelTools.IsVisible = page == "tools";
         PanelLogs.IsVisible = page == "logs";
         PanelScripts.IsVisible = page == "scripts";
         PanelSettings.IsVisible = page == "settings";
@@ -115,13 +115,13 @@ public partial class MainWindow : Window
         {
             case "console": ConsoleTab.RefreshCustomBar(); break;
             case "apps": AppsTab.RefreshCustomBar(); break;
-            case "actions": ActionsTab.RefreshCustomBar(); break;
+            case "tools": ActionsTab.RefreshCustomBar(); break;
         }
     }
 
     private void SetActiveSidebar(string page)
     {
-        foreach (var btn in new[] { BtnHome, BtnConsole, BtnApps, BtnCards, BtnProcs, BtnActions, BtnLogs, BtnScripts, BtnSettings })
+        foreach (var btn in new[] { BtnHome, BtnConsole, BtnApps, BtnCards, BtnProcs, BtnTools, BtnLogs, BtnScripts, BtnSettings })
         {
             var classes = btn.Classes;
             if (classes.Contains("is-active"))
@@ -135,7 +135,7 @@ public partial class MainWindow : Window
             "apps" => BtnApps,
             "cards" => BtnCards,
             "procs" => BtnProcs,
-            "actions" => BtnActions,
+            "tools" => BtnTools,
             "logs" => BtnLogs,
             "scripts" => BtnScripts,
             "settings" => BtnSettings,
